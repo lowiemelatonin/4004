@@ -27,9 +27,17 @@ uint8_t fetch(Intel4004 *cpu, const uint8_t *rom){
     return opcode;
 }
 
-void execute(Intel4004 *cpu, uint8_t opcode){
+void execute(Intel4004 *cpu, uint8_t opcode, const uint8_t *rom){
     if((opcode & 0xF0) == 0xD0){
         cpu->acc = opcode & 0x0F;
+        return;
+    }
+
+    if((opcode & 0xF0) == 0x40){
+        uint8_t hi = opcode & 0x0F;
+        uint8_t lo = fetch(cpu, rom);
+        uint16_t addr = (hi << 8) | lo;
+        cpu->pc = addr;
         return;
     }
 
@@ -49,15 +57,15 @@ void execute(Intel4004 *cpu, uint8_t opcode){
 
 void step(Intel4004 *cpu, const uint8_t *rom){
     uint8_t opcode = fetch(cpu, rom);
-    execute(cpu, opcode);
+    execute(cpu, opcode, rom);
 }
 
 int main(){
     uint8_t rom[] = {
-        0xDF,
-        0xF2,
-        0xF2,
-        0xF1,
+        0x40, 0x04,
+        0xD1,
+        0xD2,
+        0xD7,
         0x00
     };
 
