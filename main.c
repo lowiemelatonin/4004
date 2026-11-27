@@ -34,16 +34,10 @@ void execute(Intel4004 *cpu, uint8_t opcode){
     }
 
     switch(opcode){
-        case 0xD0:
-            cpu->acc = opcode & 0x0F;
-            break;
         case 0xF2:
-            if(cpu->acc == 0x0F){
-                cpu->acc = 0;
-                cpu->carry = 1;
-            } else {
-                cpu->acc++;
-            }
+            uint8_t r = cpu->acc + 1;
+            cpu->acc = r & 0xF;
+            cpu->carry = r > 0xF;
             break;
         case 0xF1:
             cpu->carry = 0;
